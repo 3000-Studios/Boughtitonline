@@ -1,0 +1,176 @@
+{{ 'bio-home.css' | asset_url | stylesheet_tag }}
+
+{% comment %}
+  BIO global nav — Boss design law 2027-01-01 (FIX-PASS-ADDENDUM §5).
+  Slim sticky bar: CATEGORIES far left, wordmark, search CENTERED at the top
+  (the category panel never displaces it), account + cart right.
+  The animated logo banner is cancelled. Homepage-only slim static anthem bar
+  below the bar — real file only (assets/bought-it-online-music.mp3, the
+  store's Suno anthem), no disc, no rotation.
+{% endcomment %}
+
+<div class="bio-nav">
+  <div class="bio-nav__bar">
+    <button
+      type="button"
+      class="bio-nav__cats"
+      data-bio-panel-toggle
+      aria-expanded="false"
+      aria-controls="bio-panel"
+    >
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Categories</span>
+    </button>
+
+    <a class="bio-wordmark" href="{{ routes.root_url }}">BoughtItOnline<span class="bio-wordmark__tld">.com</span></a>
+
+    <form class="bio-search" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="bio-search-input-{{ section.id }}">Search the store</label>
+      <input
+        id="bio-search-input-{{ section.id }}"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="Search products…"
+        autocomplete="off"
+      >
+      <button type="submit" aria-label="Search">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+
+    <div class="bio-nav__actions">
+      <a class="bio-nav__action" href="{{ routes.account_url }}">Account</a>
+      <a class="bio-nav__action" href="{{ routes.cart_url }}">
+        Cart
+        {%- if cart.item_count > 0 -%}
+          <span class="bio-cart-count">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+
+  {%- if template.name == 'index' and section.settings.show_anthem -%}
+    <div class="bio-anthem">
+      <button
+        type="button"
+        class="bio-anthem__btn"
+        data-bio-anthem-toggle
+        aria-pressed="false"
+        aria-label="Play the Bought It Online song"
+      >
+        <svg data-bio-icon-play width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l8-4.5z" fill="currentColor"/></svg>
+        <svg data-bio-icon-pause width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" hidden><path d="M2.5 1.5h3v9h-3zM6.5 1.5h3v9h-3z" fill="currentColor"/></svg>
+      </button>
+      <span class="bio-anthem__label">{{ section.settings.anthem_label }}</span>
+      <span class="bio-anthem__state" data-bio-anthem-state>Sound off</span>
+      <audio id="bio-anthem-audio" src="{{ 'bought-it-online-music.mp3' | asset_url }}" preload="none" loop></audio>
+    </div>
+  {%- endif -%}
+</div>
+
+<div class="bio-scrim" id="bio-panel-scrim" hidden></div>
+
+<nav class="bio-panel" id="bio-panel" aria-label="Categories" aria-hidden="true" hidden>
+  <div class="bio-panel__head">
+    <h2 class="bio-panel__title">CATEGORY</h2>
+    <button type="button" class="bio-panel__close" data-bio-panel-close aria-label="Close categories">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <ul class="bio-panel__list">
+    {%- assign bio_top_items = 'best-sellers|Best Sellers|best-sellers,gift-ideas|Gift Ideas|birthday-retirement,electronics|Electronics|electronics,clothes|Clothes|apparel' | split: ',' -%}
+    {%- for item in bio_top_items -%}
+      {%- assign parts = item | split: '|' -%}
+      {%- assign key = parts[0] -%}
+      {%- assign handle = parts[2] | default: '' -%}
+      {%- assign href = routes.collections_url -%}
+      {%- if handle != '' and collections[handle] != blank -%}
+        {%- assign href = collections[handle].url -%}
+      {%- endif -%}
+      <li>
+        <a
+          class="bio-panel__link{% if key == 'best-sellers' %} is-active{% endif %}"
+          href="{{ href }}"
+          data-bio-category="{{ key }}"
+        >{{ parts[1] }}</a>
+      </li>
+    {%- endfor -%}
+
+    <li>
+      <div class="bio-panel__group">
+        <a class="bio-panel__link" href="{{ routes.root_url }}" data-bio-category="home">Home</a>
+        <button
+          type="button"
+          class="bio-panel__expand"
+          data-bio-subs-toggle
+          aria-expanded="false"
+          aria-controls="bio-home-subs"
+          aria-label="Expand Home sub-categories"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <ul class="bio-panel__subs" id="bio-home-subs" hidden>
+        {%- assign bio_sub_items = 'kitchen|Kitchen|kitchen,bath|Bath|bathroom,bedroom|Bedroom|bedroom,living-room|Living Room|,tools|Tools|,lawn-and-garden|Lawn & Garden|lawn-garden' | split: ',' -%}
+        {%- for item in bio_sub_items -%}
+          {%- assign parts = item | split: '|' -%}
+          {%- assign key = parts[0] -%}
+          {%- assign handle = parts[2] | default: '' -%}
+          {%- assign href = routes.collections_url -%}
+          {%- if handle != '' and collections[handle] != blank -%}
+            {%- assign href = collections[handle].url -%}
+          {%- endif -%}
+          <li>
+            <a class="bio-panel__link" href="{{ href }}" data-bio-category="{{ key }}">{{ parts[1] }}</a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </li>
+
+    {%- assign bio_tail_items = 'sporting-goods|Sporting Goods|sports-fitness,camping|Camping|outdoors,grilling|Grilling|' | split: ',' -%}
+    {%- for item in bio_tail_items -%}
+      {%- assign parts = item | split: '|' -%}
+      {%- assign key = parts[0] -%}
+      {%- assign handle = parts[2] | default: '' -%}
+      {%- assign href = routes.collections_url -%}
+      {%- if handle != '' and collections[handle] != blank -%}
+        {%- assign href = collections[handle].url -%}
+      {%- endif -%}
+      <li>
+        <a class="bio-panel__link" href="{{ href }}" data-bio-category="{{ key }}">{{ parts[1] }}</a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>
+
+<script src="{{ 'bio-home.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "BIO global nav",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_anthem",
+      "label": "Show the song bar on the homepage",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "anthem_label",
+      "label": "Song bar label",
+      "default": "Bought It Online — 3000 Studios"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BIO global nav"
+    }
+  ]
+}
+{% endschema %}
