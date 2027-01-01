@@ -1,0 +1,16 @@
+{
+ "sources": {
+  "tranche-001": 50,
+  "tranche-002-submitted": 289,
+  "tranche-002-validated": 133,
+  "tranche-002-not-validated": 156,
+  "cj-wave1-pass": 15,
+  "cj-held-review": 2,
+  "cj-quarantined": 0
+ },
+ "total_items": 198,
+ "cj_v2_receipts": {
+  "PASS:ok": 17,
+  "HELD:unmapped-cj-category: Home Improvement / Tools / Power Tools": 1
+ }
+}
