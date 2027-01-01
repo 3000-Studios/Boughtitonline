@@ -6,12 +6,12 @@ All creatives must be truthful, no fake urgency, no invented reviews or claims.
 
 ## 15-30s Ad Creative Recipes (Ready-to-Run)
 
-**Source assets** (in theme assets/):
-- bought-it-online-hero.mp4 (main hero)
-- bought-it-online-opener.mp4
-- home-and-living.mp4
-- tech-accessories.mp4
-- sports-and-outdoors.mp4
+**Source assets**:
+- media/legacy-videos/bought-it-online-hero.mp4 (main hero)
+- bought-it-online-opener.mp4 (in theme assets/)
+- media/legacy-videos/home-and-living.mp4
+- media/legacy-videos/tech-accessories.mp4
+- media/legacy-videos/sports-and-outdoors.mp4
 
 ### Core Hook Variations (value-focused, test these)
 1. "Fair prices, no nonsense."
@@ -44,7 +44,7 @@ Use these exact timings + text overlays (white bold text, subtle shadow, bottom 
 
 ```bash
 # 1. Trim hero to 15s highlight (example timestamps — adjust after preview)
-ffmpeg -i assets/bought-it-online-hero.mp4 -ss 00:00:02 -t 15 -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k -pix_fmt yuv420p -movflags +faststart assets/ad-hero-15s.mp4
+ffmpeg -i media/legacy-videos/bought-it-online-hero.mp4 -ss 00:00:02 -t 15 -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k -pix_fmt yuv420p -movflags +faststart assets/ad-hero-15s.mp4
 
 # 2. Add text overlay (example for hook)
 ffmpeg -i assets/ad-hero-15s.mp4 -vf "drawtext=text='Useful finds. Fair prices.':fontcolor=white:fontsize=48:box=1:boxcolor=black@0.6:boxborderw=10:x=(w-text_w)/2:y=h-120, drawtext=text='No nonsense.':fontcolor=white:fontsize=42:box=1:boxcolor=black@0.6:boxborderw=10:x=(w-text_w)/2:y=h-70" -c:a copy assets/ad-hero-final.mp4
