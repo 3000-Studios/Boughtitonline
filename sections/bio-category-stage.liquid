@@ -1,0 +1,266 @@
+{% comment %}
+  BIO category stage — homepage (Boss design law 2027-01-01, FIX-PASS §5/§6).
+  One stage per category: its OWN video header (assets/bio-hero-<key>.mp4/.webm
+  + poster .jpg) over a flat showcase of REAL products from the bound live
+  collection. Category clicks in the global nav panel swap the stage in place;
+  without JS each panel link simply goes to the real collection.
+
+  Best Sellers is the default stage and is fed by the section's
+  "Best Sellers collection" setting (admin-editable, no code changes, no
+  hardcoded products). Thin/empty categories render an honest state —
+  products are never fabricated.
+
+  Bindings (verified from the live store, ADMIN-RUNBOOK §2):
+  best-sellers→best-sellers · gift-ideas→birthday-retirement (closest real
+  collection, disclosed in the stage note) · electronics→electronics ·
+  clothes→apparel · kitchen→kitchen · bath→bathroom · bedroom→bedroom ·
+  lawn-and-garden→lawn-garden (exists, empty) · sporting-goods→sports-fitness ·
+  camping→outdoors · living-room/tools/grilling→no collection (honest state).
+{% endcomment %}
+
+{%- liquid
+  assign bio_keys = 'best-sellers,gift-ideas,electronics,clothes,home,kitchen,bath,bedroom,living-room,tools,lawn-and-garden,sporting-goods,camping,grilling' | split: ','
+  assign bio_limit = section.settings.products_to_show | default: 4
+-%}
+
+<div class="bio-stages" id="bio-stage-top">
+  {%- for key in bio_keys -%}
+    {%- liquid
+      assign label = ''
+      assign handle = ''
+      assign headline = ''
+      assign sub = ''
+      assign note = ''
+      case key
+        when 'best-sellers'
+          assign label = 'Best Sellers'
+          assign handle = 'best-sellers'
+          assign headline = 'The ones everyone comes back for'
+          assign sub = 'Our most-ordered finds — proven picks, reordered again and again.'
+        when 'gift-ideas'
+          assign label = 'Gift Ideas'
+          assign handle = 'birthday-retirement'
+          assign headline = 'The last-minute save, handled'
+          assign sub = 'Ready-to-give finds for birthdays, retirements and every other close call.'
+          assign note = 'Shown from our Birthday & Retirement collection while the dedicated Gift Ideas shelf is stocked.'
+        when 'electronics'
+          assign label = 'Electronics'
+          assign handle = 'electronics'
+          assign headline = 'Dead battery at the airport? Fixed.'
+          assign sub = 'Chargers, power banks and everyday tech that just works.'
+        when 'clothes'
+          assign label = 'Clothes'
+          assign handle = 'apparel'
+          assign headline = 'The morning rush, sorted'
+          assign sub = 'Everyday apparel that is ready when you are.'
+        when 'home'
+          assign label = 'Home'
+          assign headline = 'Home, made easy'
+          assign sub = 'Pick a room — every shelf below is stocked with real finds.'
+        when 'kitchen'
+          assign label = 'Kitchen'
+          assign handle = 'kitchen'
+          assign headline = 'The weeknight scramble'
+          assign sub = 'Helpers for getting dinner on the table.'
+        when 'bath'
+          assign label = 'Bath'
+          assign handle = 'bathroom'
+          assign headline = 'The Sunday soak'
+          assign sub = 'Small upgrades for the daily reset.'
+        when 'bedroom'
+          assign label = 'Bedroom'
+          assign handle = 'bedroom'
+          assign headline = 'Lights-out at midnight'
+          assign sub = 'Comfort for the last hour of the day.'
+        when 'living-room'
+          assign label = 'Living Room'
+          assign headline = 'Friday movie night'
+          assign sub = 'This shelf is being stocked — new finds are on the way.'
+        when 'tools'
+          assign label = 'Tools'
+          assign headline = 'The wobbly shelf, fixed'
+          assign sub = 'This shelf is being stocked — new finds are on the way.'
+        when 'lawn-and-garden'
+          assign label = 'Lawn & Garden'
+          assign handle = 'lawn-garden'
+          assign headline = 'Saturday curb appeal'
+          assign sub = 'This shelf is being stocked — new finds are on the way.'
+        when 'sporting-goods'
+          assign label = 'Sporting Goods'
+          assign handle = 'sports-fitness'
+          assign headline = 'Garage workout, 6 AM'
+          assign sub = 'Gear for getting after it, whatever your sport.'
+        when 'camping'
+          assign label = 'Camping'
+          assign handle = 'outdoors'
+          assign headline = 'Dusk at the campsite'
+          assign sub = 'Outdoor finds for nights under the sky.'
+        when 'grilling'
+          assign label = 'Grilling'
+          assign headline = 'The cookout flare-up'
+          assign sub = 'This shelf is being stocked — new finds are on the way.'
+      endcase
+
+      assign coll = blank
+      if key == 'best-sellers' and section.settings.best_sellers_collection != blank
+        assign coll = section.settings.best_sellers_collection
+      elsif handle != ''
+        assign coll = collections[handle]
+      endif
+
+      assign mode = 'products'
+      if key == 'home'
+        assign mode = 'links'
+      elsif coll == blank or coll.products_count == 0
+        assign mode = 'empty'
+      endif
+
+      assign is_active = false
+      if key == 'best-sellers'
+        assign is_active = true
+      endif
+    -%}
+
+    <section class="bio-stage" data-bio-stage="{{ key }}"{% unless is_active %} hidden{% endunless %} aria-label="{{ label | escape }}">
+      <div class="bio-stage__media">
+        <video
+          muted
+          loop
+          playsinline
+          preload="{% if is_active %}metadata{% else %}none{% endif %}"
+          {% if is_active %}autoplay{% endif %}
+          poster="{{ 'bio-hero-' | append: key | append: '.jpg' | asset_url }}"
+          aria-hidden="true"
+        >
+          <source src="{{ 'bio-hero-' | append: key | append: '.webm' | asset_url }}" type="video/webm">
+          <source src="{{ 'bio-hero-' | append: key | append: '.mp4' | asset_url }}" type="video/mp4">
+        </video>
+        <div class="bio-stage__shade"></div>
+        <div class="bio-stage__content">
+          <p class="bio-eyebrow">{{ label }}</p>
+          {%- if key == 'best-sellers' -%}
+            <h1 class="bio-stage__headline">{{ headline }}</h1>
+          {%- else -%}
+            <h2 class="bio-stage__headline">{{ headline }}</h2>
+          {%- endif -%}
+          <p class="bio-stage__sub">{{ sub }}</p>
+          {%- if mode == 'products' -%}
+            <a class="bio-btn" href="{{ coll.url }}">Shop {{ label }}</a>
+          {%- elsif mode == 'links' -%}
+            <a class="bio-btn" href="#bio-home-shelves">Browse the rooms</a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="bio-stage__showcase"{% if key == 'home' %} id="bio-home-shelves"{% endif %}>
+        {%- if mode == 'products' -%}
+          <div class="bio-showcase__head">
+            <h3 class="bio-showcase__title">Shop {{ label }}</h3>
+            <a class="bio-showcase__all" href="{{ coll.url }}">View all</a>
+          </div>
+          <div class="bio-grid">
+            {%- for product in coll.products limit: bio_limit -%}
+              <article class="bio-card">
+                <a href="{{ product.url }}">
+                  <div class="bio-card__media">
+                    {%- if product.featured_image -%}
+                      <img
+                        src="{{ product.featured_image | image_url: width: 640 }}"
+                        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                        width="{{ product.featured_image.width }}"
+                        height="{{ product.featured_image.height }}"
+                        loading="lazy"
+                      >
+                    {%- endif -%}
+                  </div>
+                  <div class="bio-card__body">
+                    <h4 class="bio-card__title">{{ product.title }}</h4>
+                    <p class="bio-card__price">
+                      {%- if product.compare_at_price > product.price -%}
+                        <s class="bio-card__compare">{{ product.compare_at_price | money }}</s>
+                      {%- endif %}
+                      {{ product.price | money }}
+                    </p>
+                  </div>
+                </a>
+              </article>
+            {%- endfor -%}
+          </div>
+          {%- if note != '' -%}
+            <p class="bio-stage__note">{{ note }}</p>
+          {%- elsif coll.products_count < bio_limit -%}
+            <p class="bio-stage__note">This shelf is just getting stocked — more finds are on the way.</p>
+          {%- endif -%}
+
+        {%- elsif mode == 'links' -%}
+          <div class="bio-showcase__head">
+            <h3 class="bio-showcase__title">Shop by room</h3>
+          </div>
+          <div class="bio-tiles">
+            {%- assign bio_sub_items = 'kitchen|Kitchen|kitchen,bath|Bath|bathroom,bedroom|Bedroom|bedroom,living-room|Living Room|,tools|Tools|,lawn-and-garden|Lawn & Garden|lawn-garden' | split: ',' -%}
+            {%- for item in bio_sub_items -%}
+              {%- assign parts = item | split: '|' -%}
+              {%- assign sub_key = parts[0] -%}
+              {%- assign sub_handle = parts[2] | default: '' -%}
+              {%- assign sub_coll = blank -%}
+              {%- if sub_handle != '' -%}
+                {%- assign sub_coll = collections[sub_handle] -%}
+              {%- endif -%}
+              {%- assign sub_href = routes.collections_url -%}
+              {%- if sub_coll != blank -%}
+                {%- assign sub_href = sub_coll.url -%}
+              {%- endif -%}
+              <a class="bio-tile" href="{{ sub_href }}" data-bio-category="{{ sub_key }}">
+                <span>
+                  <span class="bio-tile__label">{{ parts[1] }}</span>
+                  <span class="bio-tile__meta">
+                    {%- if sub_coll != blank and sub_coll.products_count > 0 -%}
+                      {{ sub_coll.products_count }} {% if sub_coll.products_count == 1 %}product{% else %}products{% endif %}
+                    {%- else -%}
+                      Coming soon
+                    {%- endif -%}
+                  </span>
+                </span>
+                <span class="bio-tile__arrow" aria-hidden="true">→</span>
+              </a>
+            {%- endfor -%}
+          </div>
+
+        {%- else -%}
+          <div class="bio-empty">
+            <h3>Nothing on this shelf yet</h3>
+            <p>We stock shelves with real finds only — never filler. This one is being stocked now; the rest of the store is open.</p>
+            <a class="bio-btn bio-btn--ghost" href="{{ routes.collections_url }}">Browse all collections</a>
+          </div>
+        {%- endif -%}
+      </div>
+    </section>
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "BIO category stage",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "best_sellers_collection",
+      "label": "Best Sellers collection (default stage + rail)"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products per category showcase",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "BIO category stage"
+    }
+  ]
+}
+{% endschema %}
