@@ -42,6 +42,11 @@ session, currently blocked on his authenticator code) and he says ready.
    collections + nav categories). Create any missing collection in
    admin BEFORE importing — products must land where they belong.
 3. POD tranches (idempotent, safe to re-run):
+   FIRST finish the Tranche 002 dry-run if it is still going
+   (`pipeline.py run --manifest ../tranche-002/manifest-tranche-002.json --dry-run`,
+   log `../tranche-002/dry-run-2027-01-01.log`), then rebuild the
+   validated manifest + index
+   (`wave1-expansion/build_wave1_pack.py`) so every validated item is in.
    `cd ~/workspace/shopify-20000-program/pipeline`
    `python3 pipeline.py run --manifest ../tranche-001/manifest-tranche-001.json`
    `python3 pipeline.py run --manifest ../tranche-002/manifest-tranche-002-validated.json`
