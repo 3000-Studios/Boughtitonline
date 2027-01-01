@@ -93,11 +93,37 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "text_support_bio": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Need a hand? Contact us at <a href=\"mailto:support@boughtitonline.com\">support@boughtitonline.com</a>.</p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#d0d0d0",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "text_LWt8Pz",
-            "text_f9CFLH"
+            "text_f9CFLH",
+            "text_support_bio"
           ]
         },
         "email_signup_crihX7": {
