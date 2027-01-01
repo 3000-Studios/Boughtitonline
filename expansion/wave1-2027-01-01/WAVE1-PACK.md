@@ -42,6 +42,13 @@ session, currently blocked on his authenticator code) and he says ready.
    collections + nav categories). Create any missing collection in
    admin BEFORE importing — products must land where they belong.
 3. POD tranches (idempotent, safe to re-run):
+   **Printify is fully pre-approved (Boss order 2027-01-01 08:33 ET:
+   "Always allow anything Printify")** — connect, browse, create,
+   publish, sync: no approval stop anywhere in this step. The money
+   law still holds: no paid Printify plan or paid feature, ever.
+   The only thing this step still waits on is the Shopify connector
+   (step 1) for the enrich/verify half — that is a connector blocker,
+   not an approval blocker.
    FIRST finish the Tranche 002 dry-run if it is still going
    (`pipeline.py run --manifest ../tranche-002/manifest-tranche-002.json --dry-run`,
    log `../tranche-002/dry-run-2027-01-01.log`), then rebuild the

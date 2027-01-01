@@ -43,6 +43,11 @@ and it is not open yet. Nothing here is a claim that an install happened.
   mutualdropship.com) — all agree Free = $0, unlimited listings.
 
 ### 2. Printify: Print on Demand (by Printify Inc.) — ALREADY CONNECTED
+- **Standing pre-approval (Boss order 2027-01-01 08:33 ET):** "Always
+  allow anything Printify" — connect, browse, create, publish, sync are
+  pre-approved for every lane with no approval stops. The money law is
+  unchanged: the paid Premium plan and any paid feature still stop and
+  get listed, never bought.
 - **What it adds:** the store's POD engine — already feeding ath0bu-tg via
   Printify shop 29213924 "My new store" (74 products). This is the source
   of Tranches 001 + 002 in the wave-1 pack.
