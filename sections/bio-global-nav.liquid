@@ -11,18 +11,20 @@
 
 <div class="bio-nav">
   <div class="bio-nav__bar">
-    <button
-      type="button"
-      class="bio-nav__cats"
-      data-bio-panel-toggle
-      aria-expanded="false"
-      aria-controls="bio-panel"
-    >
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Categories</span>
-    </button>
+    <div class="bio-nav__left">
+      <button
+        type="button"
+        class="bio-nav__cats"
+        data-bio-panel-toggle
+        aria-expanded="false"
+        aria-controls="bio-panel"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Categories</span>
+      </button>
 
-    <a class="bio-wordmark" href="{{ routes.root_url }}">BoughtItOnline<span class="bio-wordmark__tld">.com</span></a>
+      <a class="bio-wordmark" href="{{ routes.root_url }}">BoughtItOnline<span class="bio-wordmark__tld">.com</span></a>
+    </div>
 
     <form class="bio-search" action="{{ routes.search_url }}" method="get" role="search">
       <label class="visually-hidden" for="bio-search-input-{{ section.id }}">Search the store</label>

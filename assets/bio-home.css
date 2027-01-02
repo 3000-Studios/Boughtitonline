@@ -54,12 +54,19 @@ body {
 }
 .bio-nav__bar {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 14px 18px;
   max-width: 1440px;
   margin: 0 auto;
   padding: 10px 20px;
+}
+.bio-nav__left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-self: start;
+  min-width: 0;
 }
 .bio-nav__cats {
   display: inline-flex;
@@ -92,7 +99,8 @@ body {
 .bio-wordmark__tld { color: var(--bio-accent); }
 .bio-search {
   display: flex;
-  width: min(560px, 100%);
+  justify-self: center;
+  width: min(560px, 40vw);
   margin: 0 auto;
   border: 1px solid var(--bio-line-strong);
   border-radius: 999px;
@@ -127,6 +135,7 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
+  justify-self: end;
 }
 .bio-nav__action {
   display: inline-flex;
@@ -477,16 +486,17 @@ body {
 }
 @media (max-width: 749px) {
   .bio-nav__bar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "cats wordmark actions"
-      "search search search";
+      "left actions"
+      "search search";
     padding: 8px 14px 12px;
     gap: 8px 12px;
   }
-  .bio-nav__cats { grid-area: cats; padding: 0 11px; }
+  .bio-nav__left { grid-area: left; gap: 12px; }
+  .bio-nav__cats { padding: 0 11px; }
   .bio-nav__cats span { display: none; }
-  .bio-wordmark { grid-area: wordmark; font-size: 1.12rem; }
+  .bio-wordmark { font-size: 1.12rem; }
   .bio-search { grid-area: search; width: 100%; }
   .bio-nav__actions { grid-area: actions; }
   .bio-nav__action { padding: 0 6px; font-size: 0.85rem; }
