@@ -102,6 +102,18 @@
   }
 
   if (stages.length) {
+    if (reduced) {
+      /* The Liquid sets autoplay on the default stage; reduced-motion
+         visitors get the poster frame instead of a moving header. */
+      stages.forEach(function (stage) {
+        var stageVideo = stage.querySelector('video');
+        if (stageVideo) {
+          stageVideo.removeAttribute('autoplay');
+          stageVideo.pause();
+        }
+      });
+    }
+
     document.querySelectorAll('[data-bio-category]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         event.preventDefault();

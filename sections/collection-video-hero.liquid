@@ -1,0 +1,229 @@
+{{ 'bio-home.css' | asset_url | stylesheet_tag }}
+
+{% comment %}
+  BIO collection video hero — per-category custom video header for
+  collection pages (Boss design law 2027-01-01; mechanism added 2027-01-02).
+
+  Media resolution order for the current collection:
+    1. Collection metafields — custom.hero_video (file, video) and
+       custom.hero_poster (file, image): the per-collection override,
+       editable in admin with no code change.
+    2. Section settings — a hosted video / poster picked in the theme
+       editor (fallback shared by collections using this template).
+    3. Category asset convention — assets/bio-hero-<key>.webm/.mp4 with
+       poster bio-hero-<key>.jpg, where <key> uses the same handle map as
+       the homepage category stage (apparel→clothes, bathroom→bath,
+       lawn-garden→lawn-and-garden, sports-fitness→sporting-goods,
+       outdoors→camping, birthday-retirement→gift-ideas; any other known
+       category handle maps to itself).
+    4. Poster-only fallback — the collection's own image.
+  If nothing resolves, a plain heading band renders instead, so the page
+  always carries exactly one H1.
+
+  Motion: the video autoplays muted + looped only when the visitor has
+  NOT requested reduced motion; under reduced motion the poster shows
+  with an explicit Play control. Playback pauses when scrolled away.
+{% endcomment %}
+
+{%- liquid
+  assign hero_video_url = ''
+  assign hero_video_webm = ''
+  assign hero_poster = ''
+
+  assign mf_video = collection.metafields.custom.hero_video.value
+  if mf_video != blank
+    assign hero_video_url = mf_video | file_url
+  endif
+  assign mf_poster = collection.metafields.custom.hero_poster.value
+  if mf_poster != blank
+    assign hero_poster = mf_poster | image_url: width: 1600
+  endif
+
+  if hero_video_url == '' and section.settings.video != blank
+    for source in section.settings.video.sources
+      if source.mime_type == 'video/mp4'
+        assign hero_video_url = source.url
+      endif
+      if source.mime_type == 'video/webm'
+        assign hero_video_webm = source.url
+      endif
+    endfor
+    if hero_poster == '' and section.settings.video.preview_image != blank
+      assign hero_poster = section.settings.video.preview_image | image_url: width: 1600
+    endif
+  endif
+
+  if hero_poster == '' and section.settings.poster_image != blank
+    assign hero_poster = section.settings.poster_image | image_url: width: 1600
+  endif
+
+  assign hero_key = collection.handle
+  case collection.handle
+    when 'apparel'
+      assign hero_key = 'clothes'
+    when 'bathroom'
+      assign hero_key = 'bath'
+    when 'lawn-garden'
+      assign hero_key = 'lawn-and-garden'
+    when 'sports-fitness'
+      assign hero_key = 'sporting-goods'
+    when 'outdoors'
+      assign hero_key = 'camping'
+    when 'birthday-retirement'
+      assign hero_key = 'gift-ideas'
+  endcase
+  assign known_keys = 'best-sellers,gift-ideas,electronics,clothes,home,kitchen,bath,bedroom,living-room,tools,lawn-and-garden,sporting-goods,camping,grilling' | split: ','
+  assign asset_known = false
+  if known_keys contains hero_key
+    assign asset_known = true
+  endif
+
+  if hero_video_url == '' and asset_known
+    assign hero_video_url = 'bio-hero-' | append: hero_key | append: '.mp4' | asset_url
+    assign hero_video_webm = 'bio-hero-' | append: hero_key | append: '.webm' | asset_url
+  endif
+  if hero_poster == '' and asset_known
+    assign hero_poster = 'bio-hero-' | append: hero_key | append: '.jpg' | asset_url
+  endif
+  if hero_poster == '' and collection.image != blank
+    assign hero_poster = collection.image | image_url: width: 1600
+  endif
+
+  assign has_video = false
+  if hero_video_url != ''
+    assign has_video = true
+  endif
+  assign has_media = false
+  if has_video or hero_poster != ''
+    assign has_media = true
+  endif
+-%}
+
+<div class="bio-colhero" id="bio-colhero-{{ section.id }}">
+  {%- if has_media -%}
+    <div class="bio-colhero__media">
+      {%- if has_video -%}
+        <video
+          class="bio-colhero__video"
+          data-bio-colhero-video
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          {% if hero_poster != '' %}poster="{{ hero_poster }}"{% endif %}
+          aria-hidden="true"
+        >
+          {%- if hero_video_webm != '' -%}
+            <source src="{{ hero_video_webm }}" type="video/webm">
+          {%- endif -%}
+          <source src="{{ hero_video_url }}" type="video/mp4">
+        </video>
+      {%- else -%}
+        <img
+          class="bio-colhero__poster"
+          src="{{ hero_poster }}"
+          alt=""
+          width="1600"
+          height="684"
+        >
+      {%- endif -%}
+      <div class="bio-stage__shade"></div>
+      <div class="bio-colhero__content">
+        <p class="bio-eyebrow">{{ section.settings.eyebrow | default: 'Collection' }}</p>
+        <h1 class="bio-stage__headline">{{ collection.title }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="bio-colhero__sub">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+      {%- if has_video -%}
+        <button type="button" class="bio-colhero__play" data-bio-colhero-play hidden>Play video</button>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+    <div class="bio-colhero__band">
+      <h1 class="bio-colhero__title">{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="bio-colhero__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{%- if has_video -%}
+  <script>
+    (function () {
+      var root = document.getElementById('bio-colhero-{{ section.id }}');
+      if (!root) return;
+      var video = root.querySelector('[data-bio-colhero-video]');
+      if (!video) return;
+      var playBtn = root.querySelector('[data-bio-colhero-play]');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function tryPlay() {
+        var promise = video.play();
+        if (promise && promise.catch) promise.catch(function () {});
+      }
+
+      if (reduced) {
+        /* Poster stays up; playback is the visitor's explicit choice. */
+        if (playBtn) {
+          playBtn.hidden = false;
+          playBtn.addEventListener('click', function () {
+            if (video.paused) {
+              tryPlay();
+              playBtn.textContent = 'Pause video';
+            } else {
+              video.pause();
+              playBtn.textContent = 'Play video';
+            }
+          });
+        }
+      } else if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) tryPlay();
+              else video.pause();
+            });
+          },
+          { threshold: 0.15 }
+        ).observe(video);
+      } else {
+        tryPlay();
+      }
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "BIO collection video hero",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Per collection, set the metafields custom.hero_video (file) and custom.hero_poster (file) on the collection to override its header. Without them, the collection's category video is used automatically."
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Fallback hosted video (collections with no hero metafield or category video)"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster_image",
+      "label": "Fallback poster image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BIO collection video hero"
+    }
+  ]
+}
+{% endschema %}

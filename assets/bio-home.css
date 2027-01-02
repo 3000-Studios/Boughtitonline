@@ -479,6 +479,82 @@ body {
 .bio-empty p { margin: 10px 0 0; max-width: 520px; color: var(--bio-ink-soft); line-height: 1.55; }
 .bio-empty .bio-btn { margin-top: 18px; }
 
+/* ---------- Collection video hero ---------- */
+.bio-colhero__media {
+  position: relative;
+  aspect-ratio: 1920 / 820;
+  max-height: 440px;
+  min-height: 260px;
+  overflow: hidden;
+  background: var(--bio-navy);
+}
+.bio-colhero__video,
+.bio-colhero__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bio-colhero__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 20px 28px;
+  color: #ffffff;
+}
+.bio-colhero__content .bio-eyebrow { color: rgba(255, 255, 255, 0.85); }
+.bio-colhero__sub {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+}
+.bio-colhero__sub p { margin: 0 0 8px; }
+.bio-colhero__play {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(22, 35, 46, 0.72);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bio-colhero__play:focus-visible {
+  outline: 2px solid var(--bio-accent);
+  outline-offset: 2px;
+}
+.bio-colhero__band {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 34px 20px 6px;
+}
+.bio-colhero__title {
+  margin: 0;
+  font-family: var(--font-heading--family, inherit);
+  font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--bio-ink);
+}
+.bio-colhero__desc {
+  margin: 10px 0 0;
+  max-width: 640px;
+  color: var(--bio-secondary);
+  line-height: 1.55;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 989px) {
   .bio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -502,6 +578,9 @@ body {
   .bio-nav__action { padding: 0 6px; font-size: 0.85rem; }
   .bio-stage__media { min-height: 340px; aspect-ratio: auto; height: 340px; }
   .bio-stage__content { padding: 20px 16px 22px; }
+  .bio-colhero__media { min-height: 300px; aspect-ratio: auto; height: 300px; }
+  .bio-colhero__content { padding: 18px 16px 20px; }
+  .bio-colhero__band { padding: 26px 14px 2px; }
   .bio-stage__showcase { padding: 24px 14px 36px; }
   .bio-tiles { grid-template-columns: 1fr; }
   .bio-anthem { padding: 4px 14px; }
