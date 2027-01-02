@@ -4,14 +4,27 @@
    elements, no tilt/glint card gimmicks, no novelty fonts, no text shadows. */
 
 :root {
+  /* Boss spec 2027-01-02: paper #FAF8F5 · ink #17191C · CTA rust #A83E14 ·
+     ink-navy #16232E · deep green #1E6B4F · secondary #5A5148 · Inter. */
   --bio-paper: #faf8f5;
   --bio-surface: #ffffff;
   --bio-ink: #17191c;
-  --bio-ink-soft: #454a51;
+  --bio-navy: #16232e;
+  --bio-green: #1e6b4f;
+  --bio-secondary: #5a5148;
+  --bio-ink-soft: #5a5148;
   --bio-line: #e3ded4;
   --bio-line-strong: #cfc8ba;
-  --bio-accent: #bc4519;
+  --bio-accent: #a83e14;
   --bio-accent-ink: #ffffff;
+  --bio-shadow-warm: 0 1px 2px rgba(96, 72, 40, 0.05), 0 12px 32px -16px rgba(96, 72, 40, 0.22);
+  --bio-shadow-warm-sm: 0 1px 2px rgba(96, 72, 40, 0.05), 0 6px 18px -10px rgba(96, 72, 40, 0.18);
+}
+
+/* Subtle paper grain over the paper surface (SVG noise, baked-in low alpha). */
+body {
+  background-color: var(--bio-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 .bio-eyebrow {
@@ -158,7 +171,7 @@
   gap: 12px;
   min-height: 40px;
   padding: 4px 20px;
-  background: var(--bio-ink);
+  background: var(--bio-navy);
   color: var(--bio-paper);
 }
 .bio-anthem__btn {
@@ -279,7 +292,7 @@
   max-height: 480px;
   min-height: 300px;
   overflow: hidden;
-  background: var(--bio-ink);
+  background: var(--bio-navy);
 }
 .bio-stage__media video {
   position: absolute;
@@ -381,6 +394,7 @@
   border: 1px solid var(--bio-line);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: var(--bio-shadow-warm);
 }
 .bio-card a { display: block; color: var(--bio-ink); text-decoration: none; }
 .bio-card__media {
@@ -406,7 +420,7 @@
   overflow: hidden;
 }
 .bio-card a:hover .bio-card__title { color: var(--bio-accent); }
-.bio-card__price { margin: 8px 0 0; font-size: 0.95rem; font-weight: 700; }
+.bio-card__price { margin: 8px 0 0; font-size: 0.95rem; font-weight: 700; color: var(--bio-green); }
 .bio-card__compare { color: var(--bio-ink-soft); font-weight: 500; }
 .bio-stage__note {
   margin: 16px 0 0;
@@ -433,6 +447,7 @@
   border-radius: 12px;
   color: var(--bio-ink);
   text-decoration: none;
+  box-shadow: var(--bio-shadow-warm-sm);
 }
 .bio-tile:hover { border-color: var(--bio-accent); }
 .bio-tile__label { font-size: 1rem; font-weight: 700; }
